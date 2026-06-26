@@ -46,11 +46,17 @@ class AccountPage:
         await self.page.fill(self.selectors["cvc"], cvc)
 
     async def save(self) -> None:
-        logger.info("Saving account details")
+        logger.info("Saving bank details")
         await self.page.click(self.selectors["save_bank"])
-        await self.page.wait_for_load_state("networkidle", timeout=15000)
+        await self.page.wait_for_selector(
+            self.summary["bank_routing"], timeout=15000
+        )
+
+        logger.info("Saving card details")
         await self.page.click(self.selectors["save_card"])
-        await self.page.wait_for_load_state("networkidle", timeout=15000)
+        await self.page.wait_for_selector(
+            self.summary["card_number"], timeout=15000
+        )
 
     async def verify_update(self) -> dict[str, str]:
         """Verify the updated details appear in the page summary section.

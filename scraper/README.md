@@ -54,3 +54,23 @@ uv run pytest tests/integration -v
 - **Headless default**: Runs without UI for CI; set `HEADLESS=false` for debugging.
 - **uv + requirements.txt**: Uses `uv` for fast installs while keeping `requirements.txt` for compatibility; `pyproject.toml` added for pytest/ruff config.
 - **Screenshots on failure**: Captured to `reports/screenshots/` for debugging.
+
+## Docker
+
+Build and run the scraper in a container:
+
+```bash
+# Build the image
+docker build -t scraper .
+
+# Run with environment variables
+docker run --env-file .env -v ./reports:/app/reports scraper
+```
+
+Or using docker-compose:
+
+```bash
+docker-compose up
+```
+
+Reports will be persisted to the `reports/` directory on the host.
