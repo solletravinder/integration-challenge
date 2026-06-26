@@ -1,0 +1,60 @@
+name: CI
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python-version: [3.12]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install uv
+        run: |
+          $ErrorActionPreference='SilentlyContinue'
+          Invoke-WebRequest -Uri "https://astral.sh/uv/install.ps1" -UseBasicParsing | Invoke-Expression
+
+      - name: Install dependencies
+        run: |
+          $ErrorActionPreference='SilentlyContinue'
+          uv venv
+          uv sync --dev
+
+      - name: Install Playwright browsers
+        run: |
+          $ErrorActionPreference='SilentlyContinue'
+          .venv/Scripts/python -m playwright install --with-deps chromium
+
+      - name: Install dependencies (legacy)
+        run: |
+          $ErrorActionPreference='SilentlyContinue'
+          uv pip install -r requirements.txt
+          .venv/Scripts/python -m playwright install --with-deps chromium
+
+      - name: Run tests
+        run: |
+          $ErrorActionPreference='SilentlyContinue'
+          .venv/Scripts/python -m pytest tests/unit -v
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run ruff
+        run: |
+          pip install ruff
+          ruff check src/ tests/

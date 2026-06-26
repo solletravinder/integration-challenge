@@ -1,0 +1,21 @@
+# Core
+python-dotenv
+playwright
+pydantic
+pydantic-settings
+
+# Testing
+pytest
+pytest-asyncio
+pytest-mock
+pytest-html
+
+# Utilities
+tenacity
+
+# Code Quality
+ruff
+mypy
+
+# Security
+bandit

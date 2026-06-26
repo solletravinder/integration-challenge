@@ -3,6 +3,8 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+.kilo
+
 # C extensions
 *.so
 
@@ -216,3 +218,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+uv.lock
+

@@ -1,0 +1,10 @@
+version: "3.8"
+
+services:
+  scraper:
+    build: .
+    container_name: scraper
+    env_file:
+      - .env
+    volumes:
+      - ./reports:/app/reports
