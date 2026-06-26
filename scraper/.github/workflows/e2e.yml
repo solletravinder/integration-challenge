@@ -1,0 +1,57 @@
+name: E2E
+on:
+  schedule:
+    - cron: "0 6 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: 3.12
+
+      - name: Install uv
+        run: |
+          $ErrorActionPreference='SilentlyContinue'
+          Invoke-WebRequest -Uri "https://astral.sh/uv/install.ps1" -UseBasicParsing | Invoke-Expression
+
+      - name: Install dependencies
+        run: |
+          $ErrorActionPreference='SilentlyContinue'
+          uv venv
+          uv sync --dev
+
+      - name: Install Playwright browsers
+        run: |
+          $ErrorActionPreference='SilentlyContinue'
+          .venv/Scripts/python -m playwright install --with-deps chromium
+
+      - name: Install dependencies (legacy)
+        run: |
+          $ErrorActionPreference='SilentlyContinue'
+          uv pip install -r requirements.txt
+          .venv/Scripts/python -m playwright install --with-deps chromium
+
+      - name: Run integration tests
+        env:
+          USERNAME: ${{ secrets.USERNAME }}
+          PASSWORD: ${{ secrets.PASSWORD }}
+          MFA_CODE: ${{ secrets.MFA_CODE }}
+        run: |
+          $ErrorActionPreference='SilentlyContinue'
+          .venv/Scripts/python -m pytest tests/integration/test_account_flow.py -v --html=reports/html/report.html --self-contained-html
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: reports/html/report.html
+          retention-days: 7
