@@ -34,3 +34,13 @@ async def test_complete_mfa(service, mock_page):
 
     mock_page.fill.assert_called_with('input[data-input-otp="true"]', "123456")
     assert mock_page.click.call_count >= 1
+
+
+@pytest.mark.asyncio
+async def test_login_waits_for_mfa_selector(service, mock_page):
+    mock_page.click.return_value = None
+    mock_page.wait_for_load_state.return_value = None
+
+    await service.login("user", "pass")
+
+    mock_page.wait_for_selector.assert_any_call('input[data-input-otp="true"]', timeout=10000)

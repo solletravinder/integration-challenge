@@ -61,3 +61,14 @@ async def test_verify_update_missing_selectors(account_page, page, caplog):
 
     assert isinstance(result, dict)
     assert result == {}
+
+
+@pytest.mark.asyncio
+async def test_get_last_updated_text(account_page, page):
+    page.text_content.return_value = "1234567890123456"
+    text = await account_page.get_last_updated_text()
+    assert text == "••••••••••••3456"
+
+    page.text_content.return_value = None
+    text = await account_page.get_last_updated_text()
+    assert text == ""

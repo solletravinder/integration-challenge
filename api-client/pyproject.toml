@@ -1,0 +1,42 @@
+[project]
+name = "api-client"
+version = "0.1.0"
+description = "Async Python API client for the integration challenge"
+requires-python = ">=3.12"
+dependencies = [
+    "aiohttp>=3.11",
+    "pydantic>=2.11",
+    "pydantic-settings>=2.7",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+api-client = "main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "mypy>=1.0",
+    "ruff>=0.6",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = ["integration: marks tests as integration tests (deselect with '-m \"not integration\"')"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
